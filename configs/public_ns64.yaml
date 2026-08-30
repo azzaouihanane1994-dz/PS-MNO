@@ -1,0 +1,95 @@
+project_name: public_ns64
+seed: 20260827
+
+data:
+  path: data/public_ns64.h5
+  regenerate: false
+  equation: hf_navier_stokes_vorticity
+  resolution: 64
+  timesteps: 20
+  dt: 1.0
+  history: 10
+  pred_steps: 5
+  external:
+    repo_id: abelsr1710/navier-stokes-2d-fno
+    filename: navier_stokes_v1e-3_N1200_T20.pt
+    cache_dir: artifacts/external_cache/huggingface
+    max_samples: 240
+    train_count: 180
+    val_count: 30
+    test_count: 30
+    viscosity: 0.001
+    reynolds_value: 1000.0
+
+train:
+  prefer_cuda: true
+  epochs: 10
+  batch_size: 8
+  lr: 0.0006
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  amp: true
+  ema_decay: 0.0
+  disable_progress: true
+  num_workers: 0
+  loss:
+    data: 1.0
+    use_uncertainty_nll: true
+    uncertainty_nll_weight: 0.03
+    navier_stokes: 0.0
+    divergence: 0.0
+    vorticity: 0.0
+    spectrum: 0.02
+    temporal: 0.15
+    pinn_multiplier: 1.0
+
+eval:
+  rollout_steps: 10
+  max_trajectories: 12
+  mc_dropout_samples: 4
+
+models:
+  names:
+    - persistence
+    - fno
+    - ffno
+    - state_space
+    - psmno
+    - psmno_plus
+  width: 36
+  modes: 12
+  depth: 3
+  dropout: 0.05
+  patch_size: 4
+  attention_heads: 4
+  attention_stride: 4
+  memory_rank: 6
+  uncertainty: true
+  adaptive_memory: false
+  delta_memory: false
+  temporal_skip: false
+  ode_steps: 4
+  overrides:
+    fno:
+      width: 48
+      modes: 16
+      depth: 4
+      dropout: 0.0
+      uncertainty: false
+    ffno:
+      width: 96
+      modes: 16
+      depth: 4
+      dropout: 0.0
+      uncertainty: false
+    state_space:
+      width: 64
+      depth: 4
+      dropout: 0.02
+      uncertainty: false
+    psmno_plus:
+      adaptive_memory: true
+      delta_memory: true
+      temporal_skip: true
+      train:
+        ema_decay: 0.995

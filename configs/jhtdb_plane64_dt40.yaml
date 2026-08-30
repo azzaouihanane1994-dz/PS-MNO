@@ -1,0 +1,101 @@
+project_name: jhtdb_plane64_dt40
+seed: 20260827
+
+data:
+  path: data/jhtdb_plane64_dt40.h5
+  regenerate: false
+  equation: jhtdb_isotropic1024coarse_plane
+  resolution: 64
+  timesteps: 24
+  dt: 0.04
+  history: 6
+  pred_steps: 3
+  external:
+    dataset_title: isotropic1024coarse
+    auth_token: env:JHTDB_TOKEN
+    client_output_path: artifacts/external_cache/jhtdb
+    download_retries: 4
+    retry_sleep: 8
+    spacing: 0.006135923151543
+    x0: 0.0
+    y0: 0.0
+    z_values: [0.00, 0.08, 0.16, 0.24, 0.32, 0.40, 0.48, 0.56, 0.64, 0.72, 0.80, 0.88]
+    time_starts: [1.00, 1.28, 1.56, 1.84, 2.12, 2.40, 2.68, 2.96, 3.24, 3.52, 3.80, 4.08]
+    split_counts:
+      train: 8
+      val: 2
+      test: 2
+    reynolds_value: 433.0
+
+train:
+  prefer_cuda: true
+  epochs: 8
+  batch_size: 6
+  lr: 0.0008
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  amp: true
+  ema_decay: 0.0
+  disable_progress: true
+  num_workers: 0
+  loss:
+    data: 1.0
+    use_uncertainty_nll: true
+    uncertainty_nll_weight: 0.03
+    navier_stokes: 0.0
+    divergence: 0.0
+    vorticity: 0.0
+    spectrum: 0.025
+    temporal: 0.12
+    pinn_multiplier: 1.0
+
+eval:
+  rollout_steps: 12
+  max_trajectories: 2
+  mc_dropout_samples: 2
+
+models:
+  names:
+    - persistence
+    - fno
+    - ffno
+    - state_space
+    - psmno
+    - psmno_plus
+  width: 28
+  modes: 8
+  depth: 2
+  dropout: 0.04
+  patch_size: 4
+  attention_heads: 4
+  attention_stride: 4
+  memory_rank: 4
+  uncertainty: true
+  adaptive_memory: false
+  delta_memory: false
+  temporal_skip: false
+  ode_steps: 4
+  overrides:
+    fno:
+      width: 36
+      modes: 10
+      depth: 3
+      dropout: 0.0
+      uncertainty: false
+    ffno:
+      width: 64
+      modes: 10
+      depth: 3
+      dropout: 0.0
+      uncertainty: false
+    state_space:
+      width: 48
+      depth: 3
+      dropout: 0.02
+      uncertainty: false
+    psmno_plus:
+      adaptive_memory: true
+      delta_memory: true
+      temporal_skip: true
+      train:
+        ema_decay: 0.995

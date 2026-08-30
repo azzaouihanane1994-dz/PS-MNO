@@ -1,0 +1,100 @@
+project_name: forced_ns32_ablation
+seed: 20260827
+
+data:
+  path: data/forced_ns32_core.h5
+  regenerate: false
+  equation: navier_stokes
+  resolution: 32
+  timesteps: 54
+  dt: 0.03
+  history: 6
+  pred_steps: 3
+  forcing_amp: 0.03
+  initial_modes: 7
+  initial_mode_count: 20
+  initial_spectrum_slope: 1.8
+  drag: 0.08
+  spinup: 10
+  observation_noise: 0.005
+  forcing:
+    multi_mode: true
+    modes:
+      - [0, 4]
+      - [1, 3]
+      - [-1, 3]
+      - [2, 2]
+      - [-2, 2]
+    phase_speed: 0.35
+    phase_jitter: 0.01
+  reynolds:
+    train: [120, 200, 320]
+    val: [450]
+    test: [600, 800]
+  trajectories_per_re:
+    train: 3
+    val: 1
+    test: 1
+
+train:
+  prefer_cuda: true
+  epochs: 8
+  batch_size: 8
+  lr: 0.0007
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  amp: true
+  disable_progress: true
+  num_workers: 0
+  loss:
+    data: 1.0
+    use_uncertainty_nll: true
+    uncertainty_nll_weight: 0.03
+    navier_stokes: 0.00002
+    divergence: 0.002
+    vorticity: 0.001
+    spectrum: 0.02
+    temporal: 0.12
+    pinn_multiplier: 5.0
+
+eval:
+  rollout_steps: 16
+  max_trajectories: 2
+  mc_dropout_samples: 1
+
+models:
+  names:
+    - persistence
+    - fno
+    - ffno
+    - psmno_small_matched
+    - psmno_no_memory
+    - psmno_no_physics
+    - psmno_no_uncertainty
+    - psmno_no_refiner
+    - psmno_no_attention
+    - psmno_free_memory
+    - psmno
+  width: 32
+  modes: 10
+  depth: 3
+  dropout: 0.04
+  patch_size: 4
+  attention_heads: 4
+  attention_stride: 2
+  memory_rank: 6
+  uncertainty: true
+  ode_steps: 4
+  overrides:
+    psmno_no_physics:
+      train:
+        loss:
+          data: 1.0
+          use_uncertainty_nll: true
+          uncertainty_nll_weight: 0.03
+          navier_stokes: 0.0
+          divergence: 0.0
+          vorticity: 0.0
+          spectrum: 0.0
+          temporal: 0.0
+          pinn_multiplier: 1.0

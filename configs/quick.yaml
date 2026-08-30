@@ -1,0 +1,71 @@
+project_name: quick_all_models
+seed: 20260727
+
+data:
+  path: data/quick_ns32.h5
+  regenerate: false
+  equation: navier_stokes
+  resolution: 32
+  timesteps: 28
+  dt: 0.02
+  history: 4
+  pred_steps: 2
+  forcing_amp: 0.04
+  initial_modes: 5
+  reynolds:
+    train: [90, 160, 240]
+    val: [300]
+    test: [360, 460]
+  trajectories_per_re:
+    train: 2
+    val: 1
+    test: 1
+
+train:
+  prefer_cuda: true
+  epochs: 1
+  batch_size: 6
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  amp: true
+  num_workers: 0
+  loss:
+    data: 1.0
+    use_uncertainty_nll: true
+    uncertainty_nll_weight: 0.05
+    navier_stokes: 0.00001
+    divergence: 0.001
+    vorticity: 0.001
+    spectrum: 0.01
+    temporal: 0.1
+    pinn_multiplier: 5.0
+
+eval:
+  rollout_steps: 10
+  max_trajectories: 2
+  mc_dropout_samples: 3
+
+models:
+  names:
+    - persistence
+    - fno
+    - afno
+    - unet
+    - pinn_unet
+    - deeponet
+    - transformer
+    - gno
+    - neuralode
+    - ssm
+    - psmno
+  width: 24
+  modes: 8
+  depth: 2
+  dropout: 0.05
+  patch_size: 4
+  attention_heads: 4
+  attention_stride: 2
+  memory_rank: 4
+  uncertainty: true
+  ode_steps: 4

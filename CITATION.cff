@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite the accompanying manuscript."
+title: "Prony Spectral Memory Neural Operators for Controlled Long-Horizon Flow Rollout"
+authors:
+  - family-names: "Azzaoui"
+    given-names: "Hanane"
+  - family-names: "Ben Bezziane"
+    given-names: "Mohamed"
+  - family-names: "Khaldi"
+    given-names: "Yacine"
+  - family-names: "Bouhamed"
+    given-names: "Mohammed Mounir"
+  - family-names: "Ben Bezziane"
+    given-names: "Mohamed"
+  - family-names: "Ghrib"
+    given-names: "Toufik"
+version: "1.0.0"
+date-released: "2026-08-30"
